@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Elas Por Elas | Gestão Completa</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        :root { --fundo: #f2e9dc; --primaria: #b05c4e; --dourado: #c5a059; --texto: #4a4a4a; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #d1c7bd; margin: 0; display: flex; justify-content: center; color: var(--texto); }
+        
+        .app-container { width: 100%; max-width: 414px; min-height: 100vh; background-color: var(--fundo); display: flex; flex-direction: column; box-shadow: 0 0 20px rgba(0,0,0,0.2); }
+        .page { display: none; padding: 20px; flex: 1; flex-direction: column; }
+        .active { display: flex; }
+        
+        /* CABEÇALHO E LOGO */
+        .logo-box { text-align: center; margin: 20px 0; }
+        .logo-img { width: 130px; }
+
+        /* SELETOR CLIENTE / PROFISSIONAL */
+        .tipo-acesso { display: flex; background: #e5d9c9; border-radius: 12px; margin-bottom: 20px; padding: 5px; }
+        .tipo-btn { flex: 1; border: none; background: none; padding: 10px; border-radius: 10px; cursor: pointer; font-weight: bold; color: #888; }
+        .tipo-btn.selected { background: var(--primaria); color: white; }
+
+        /* FORMULÁRIOS */
+        .input-group { position: relative; margin-bottom: 12px; }
+        input, select { width: 100%; height: 48px; border-radius: 10px; border: 1px solid #ccc; padding: 0 12px; font-size: 15px; background: white; }
+        .btn-ver { position: absolute; right: 10px; top: 12px; background: none; border: none; color: var(--primaria); font-weight: bold; cursor: pointer; z-index: 10; }
+        .btn-acao { background: var(--primaria); color: white; border: none; height: 50px; border-radius: 10px; font-weight: bold; width: 100%; cursor: pointer; margin-top: 5px; }
+        
+        /* PAINEL PROFISSIONAL */
+        .header-perfil { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; background: white; padding: 15px; border-radius: 15px; }
+        .avatar-circle { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--primaria); object-fit: cover; }
+        .card { background: white; padding: 15px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 12px; border-radius: 10px; border: 1px solid var(--primaria); background: none; color: var(--primaria); font-weight: bold; cursor: pointer; }
+        .tab-btn.active { background: var(--primaria); color: white; }
+
+        /* AJUSTES */
+        .dias-row { display: flex; justify-content: space-between; gap: 4px; margin: 10px 0; }
+        .dia-btn { flex: 1; height: 35px; border-radius: 5px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-size: 10px; font-weight: bold; }
+        .dia-btn.ativo { background: var(--primaria); color: white; border-color: var(--primaria); }
+        label { font-size: 12px; font-weight: bold; color: var(--primaria); display: block; margin-top: 10px; }
+        .row-inputs { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
+        
+        /* PROCEDIMENTOS */
+        .item-servico { background: #f9f9f9; padding: 10px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid var(--primaria); }
+        .btn-mini { padding: 4px 8px; border-radius: 4px; border: none; font-size: 11px; cursor: pointer; color: white; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div id="tela-login" class="page active">
+        <div class="logo-box">
+            <img src="logo.png" class="logo-img" onerror="this.src='https://via.placeholder.com/130x60?text=ELAS+POR+ELAS'">
+        </div>
+
+        <div class="tipo-acesso">
+            <button id="btn-tipo-cli" class="tipo-btn selected" onclick="mudarAbasLogin('cliente')">Sou Cliente</button>
+            <button id="btn-tipo-prof" class="tipo-btn" onclick="mudarAbasLogin('prof')">Sou Profissional</button>
+        </div>
+
+        <div id="login-cliente-box">
+            <input type="email" id="email-cli" placeholder="E-mail">
+            <input type="password" id="senha-cli" placeholder="Senha">
+            <button class="btn-acao" onclick="alert('Área do cliente em desenvolvimento')">ENTRAR</button>
+            <p style="text-align:center; font-size:14px;">Novo aqui? <span style="color:var(--primaria); font-weight:bold; cursor:pointer;" onclick="irPara('tela-cadastro-cliente')">Criar conta</span></p>
+        </div>
+
+        <div id="login-prof-box" style="display:none;">
+            <input type="email" id="email-prof" placeholder="E-mail Profissional">
+            <div class="input-group">
+                <input type="password" id="senha-prof" placeholder="Senha">
+                <button class="btn-ver" onclick="toggleSenha('senha-prof')">VER</button>
+            </div>
+            <button class="btn-acao" onclick="logarProfissional()">ACESSAR PAINEL</button>
+        </div>
+    </div>
+
+    <div id="tela-cadastro-cliente" class="page">
+        <h2 style="color:var(--primaria)">Cadastro de Cliente</h2>
+        <input type="text" placeholder="Nome Completo">
+        <input type="email" placeholder="E-mail">
+        <input type="tel" placeholder="WhatsApp">
+        <input type="password" placeholder="Criar Senha">
+        <button class="btn-acao" onclick="alert('Conta criada!'); irPara('tela-login')">CADASTRAR</button>
+        <button style="background:none; border:none; color:#888; margin-top:15px;" onclick="irPara('tela-login')">Voltar</button>
+    </div>
+
+    <div id="painel-prof" class="page">
+        <header class="header-perfil">
+            <div style="position: relative;">
+                <img id="foto-preview" src="https://via.placeholder.com/60" class="avatar-circle">
+                <label for="input-foto" style="position: absolute; bottom: 0; right: 0; background: var(--primaria); color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; cursor: pointer;">+</label>
+                <input type="file" id="input-foto" style="display:none" onchange="previewFoto(this)">
+            </div>
+            <div style="flex:1">
+                <strong id="nome-prof-txt" style="display:block; font-size:18px;">Profissional</strong>
+                <span style="font-size:12px; color:#888;">Painel de Controle</span>
+            </div>
+            <button onclick="location.reload()" style="background:none; border:1px solid #ccc; border-radius:5px; padding:5px; font-size:11px;">Sair</button>
+        </header>
+
+        <div class="tabs">
+            <button id="tab-agenda" class="tab-btn active" onclick="mudarAbaPainel('agenda')">Agenda</button>
+            <button id="tab-ajustes" class="tab-btn" onclick="mudarAbaPainel('ajustes')">Ajustes</button>
+        </div>
+
+        <div id="conteudo-agenda">
+            <div class="card">Nenhum agendamento para hoje.</div>
+        </div>
+
+        <div id="conteudo-ajustes" style="display:none;">
+            <div class="card" style="border: 1px solid #4285F4;">
+                <strong>Sincronização</strong>
+                <button style="width:100%; height:40px; margin-top:10px; border-radius:8px; border:1px solid #ddd; background:white; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer;" onclick="alert('Conectando ao Google...')">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" width="16"> Sincronizar Google Agenda
+                </button>
+            </div>
+
+            <div class="card">
+                <strong>📅 Funcionamento e Almoço</strong>
+                <div class="dias-row">
+                    <button class="dia-btn ativo" onclick="this.classList.toggle('ativo')">SEG</button>
+                    <button class="dia-btn ativo" onclick="this.classList.toggle('ativo')">TER</button>
+                    <button class="dia-btn ativo" onclick="this.classList.toggle('ativo')">QUA</button>
+                    <button class="dia-btn ativo" onclick="this.classList.toggle('ativo')">QUI</button>
+                    <button class="dia-btn ativo" onclick="this.classList.toggle('ativo')">SEX</button>
+                    <button class="dia-btn ativo" onclick="this.classList.toggle('ativo')">SAB</button>
+                    <button class="dia-btn" onclick="this.classList.toggle('ativo')">DOM</button>
+                </div>
+                <label>Horário Geral:</label>
+                <div class="row-inputs">
+                    <input type="time" value="08:00"> às <input type="time" value="19:00">
+                </div>
+                <label>Pausa Almoço:</label>
+                <div class="row-inputs">
+                    <input type="time" value="12:00"> às <input type="time" value="13:00">
+                </div>
+            </div>
+
+            <div class="card" style="border: 2px dashed var(--dourado); background:#fffcf5;">
+                <strong>⚡ Data Especial ou Folga</strong>
+                <input type="date" id="data-especial" style="margin-top:10px;">
+                <div class="row-inputs">
+                    <input type="time"> às <input type="time">
+                </div>
+                <button class="btn-acao" style="background:var(--dourado); height:35px; font-size:12px;" onclick="alert('Data Bloqueada!')">SALVAR ESTA DATA</button>
+            </div>
+
+            <div class="card">
+                <strong>💅 Meus Procedimentos</strong>
+                <input type="text" id="serv-nome" placeholder="Nome do Serviço" style="margin-top:10px;">
+                <input type="number" id="serv-preco" placeholder="Preço R$">
+                <div class="row-inputs">
+                    <select id="serv-h"><option value="0">0h</option><option value="1">1h</option><option value="2">2h</option></select>
+                    <select id="serv-m"><option value="30">30min</option><option value="0">0min</option><option value="45">45min</option></select>
+                </div>
+                <button class="btn-acao" id="btn-salvar-serv" onclick="salvarServico()" style="background:#444; height:40px;">ADICIONAR SERVIÇO</button>
+                
+                <div id="lista-servicos" style="margin-top:15px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const autorizadas = [
+        { email: "anagaliza5@gmail.com", senha: "03041972", nome: "Ana Cleia" },
+        { email: "bruninharibe324@gmail.com", senha: "Bruninha.2412", nome: "Bruna" },
+        { email: "larissamarianialves@gmail.com", senha: "12345678", nome: "Larissa" },
+        { email: "renatacereh@gmail.com", senha: "Agathahagnes1805", nome: "Renata" }
+    ];
+
+    let servicos = [];
+    let idEdicao = null;
+
+    // LOGIN E NAVEGAÇÃO
+    function mudarAbasLogin(tipo) {
+        const isCli = tipo === 'cliente';
+        document.getElementById('btn-tipo-cli').classList.toggle('selected', isCli);
+        document.getElementById('btn-tipo-prof').classList.toggle('selected', !isCli);
+        document.getElementById('login-cliente-box').style.display = isCli ? 'block' : 'none';
+        document.getElementById('login-prof-box').style.display = isCli ? 'none' : 'block';
+    }
+
+    function toggleSenha(id) {
+        const input = document.getElementById(id);
+        input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function logarProfissional() {
+        const e = document.getElementById('email-prof').value.trim().toLowerCase();
+        const s = document.getElementById('senha-prof').value.trim();
+        const p = autorizadas.find(u => u.email === e && u.senha === s);
+        if(p) {
+            document.getElementById('nome-prof-txt').innerText = "Olá, " + p.nome;
+            irPara('painel-prof');
+        } else { alert("Acesso negado para profissionais."); }
+    }
+
+    function irPara(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function mudarAbaPainel(aba) {
+        const isAgenda = aba === 'agenda';
+        document.getElementById('conteudo-agenda').style.display = isAgenda ? 'block' : 'none';
+        document.getElementById('conteudo-ajustes').style.display = isAgenda ? 'none' : 'block';
+        document.getElementById('tab-agenda').classList.toggle('active', isAgenda);
+        document.getElementById('tab-ajustes').classList.toggle('active', !isAgenda);
+    }
+
+    // FOTO E SERVIÇOS
+    function previewFoto(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => document.getElementById('foto-preview').src = e.target.result;
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function salvarServico() {
+        const nome = document.getElementById('serv-nome').value;
+        const preco = document.getElementById('serv-preco').value;
+        const h = document.getElementById('serv-h').value;
+        const m = document.getElementById('serv-m').value;
+        if(!nome || !preco) return alert("Preencha nome e valor!");
+
+        const tempo = (h > 0 ? h+"h " : "") + (m > 0 ? m+"min" : "");
+        const novoServ = { nome, preco, tempo, h, m };
+
+        if(idEdicao !== null) {
+            servicos[idEdicao] = novoServ;
+            idEdicao = null;
+            document.getElementById('btn-salvar-serv').innerText = "ADICIONAR SERVIÇO";
+        } else {
+            servicos.push(novoServ);
+        }
+        
+        atualizarLista();
+        document.getElementById('serv-nome').value = "";
+        document.getElementById('serv-preco').value = "";
+    }
+
+    function atualizarLista() {
+        const container = document.getElementById('lista-servicos');
+        container.innerHTML = "";
+        servicos.forEach((s, i) => {
+            container.innerHTML += `
+                <div class="item-servico">
+                    <strong>${s.nome}</strong> - R$ ${s.preco} (${s.tempo})<br>
+                    <button class="btn-mini" style="background:#4a90e2" onclick="editarServ(${i})">Editar</button>
+                    <button class="btn-mini" style="background:#d0021b" onclick="excluirServ(${i})">Excluir</button>
+                </div>`;
+        });
+    }
+
+    function editarServ(i) {
+        const s = servicos[i];
+        document.getElementById('serv-nome').value = s.nome;
+        document.getElementById('serv-preco').value = s.preco;
+        document.getElementById('serv-h').value = s.h;
+        document.getElementById('serv-m').value = s.m;
+        idEdicao = i;
+        document.getElementById('btn-salvar-serv').innerText = "ATUALIZAR SERVIÇO";
+    }
+
+    function excluirServ(i) {
+        if(confirm("Deseja excluir este serviço?")) {
+            servicos.splice(i, 1);
+            atualizarLista();
+        }
+    }
+</script>
+</body>
+</html>
